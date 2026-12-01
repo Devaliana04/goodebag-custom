@@ -12,7 +12,6 @@ Allow: /assets/videos/
 Disallow: /scratch/
 Disallow: /_originals/
 Disallow: /_backup-gambar/
-Disallow: /seo-research-harga-goodie-bag.md
 Disallow: /seo-research-goodie-bag-kertas.md
 
 # -------------------------------------------------------------
