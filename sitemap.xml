@@ -544,4 +544,28 @@
     <loc>https://goodiebag.web.id/blog/pesan-goodie-bag-souvenir-partai-besar</loc>
     <lastmod>2026-12-03</lastmod>
   </url>
+  <url>
+    <loc>https://goodiebag.web.id/blog/goodie-bag-ultah</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://goodiebag.web.id/blog/isi-goodie-bag-ultah</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://goodiebag.web.id/blog/desain-goodie-bag-ultah</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://goodiebag.web.id/blog/pesan-goodie-bag-ultah-custom</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
 </urlset>
