@@ -2422,6 +2422,16 @@
       "source": "/blog/jenis-bahan-goodiebag",
       "destination": "/blog/bahan-goodie-bag",
       "permanent": true
+    },
+    {
+      "source": "/blog/bahan-goodie-bag-custom",
+      "destination": "/blog/jenis-bahan-goodiebag-custom",
+      "permanent": true
+    },
+    {
+      "source": "/blog/bahan-goodie-bag-custom.html",
+      "destination": "/blog/jenis-bahan-goodiebag-custom",
+      "permanent": true
     }
   ],
   "rewrites": [
