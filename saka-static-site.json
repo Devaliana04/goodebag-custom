@@ -1,0 +1,8 @@
+{
+  "domain": "goodiebag.web.id",
+  "name": "Goodie Bag",
+  "products": "produk",
+  "catalog": "produk/index.html",
+  "blog": "blog/index.html",
+  "stylesheet": "/assets/css/style.css"
+}
