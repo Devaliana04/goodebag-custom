@@ -1,5 +1,10 @@
 {
   "version": 1,
   "products": {},
-  "articles": {}
+  "articles": {},
+  "articleEdits": {
+    "goodie-bag-ultah": {
+      "title": "Goodie Bag Ultah Custom yang Unik dan Bermanfaat untuk Anak dan Dewasa deva"
+    }
+  }
 }
