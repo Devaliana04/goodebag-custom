@@ -2,12 +2,32 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const { createHash } = require('node:crypto');
 
 const escape = value => String(value ?? '').replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const assetPattern = /^\/assets\/images\/saka\/[a-f0-9]{64}-[a-z0-9]{12}\.(?:jpg|png|webp)$/;
 const excluded = new Set(['scripts', 'api', 'node_modules', 'saka-dist', 'scratch', 'seo-audit', '_source']);
 const styles = '.saka-content{max-width:1120px;margin:3rem auto;padding:0 1.25rem}.saka-grid{display:grid;gap:1.25rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}.saka-card{border:1px solid #8885;padding:1rem;border-radius:.75rem}.saka-content img{display:block;width:100%;max-width:640px;height:auto;border-radius:.5rem}.saka-body{white-space:pre-wrap;overflow-wrap:anywhere}';
+
+function styleGoodieBagBlog(output, listing, articles) {
+  const stylesheet = 'assets/css/saka-article.css';
+  const css = path.join(output, stylesheet);
+  if (!fs.existsSync(css)) return;
+  const version = createHash('sha256').update(fs.readFileSync(css)).digest('hex').slice(0, 12);
+  const link = `<link rel="stylesheet" href="/${stylesheet}?v=${version}">`;
+  const generated = new Set(articles.map(item => item.relative));
+  const pages = fs.readdirSync(path.join(output, 'blog'), { withFileTypes: true })
+    .filter(file => file.isFile() && file.name.endsWith('.html'))
+    .map(file => `blog/${file.name}`);
+  for (const relative of new Set([listing, ...pages])) {
+    const file = path.join(output, relative);
+    let html = fs.readFileSync(file, 'utf8');
+    if (/<meta\b[^>]*http-equiv=["']refresh["']/i.test(html) || !/<\/head\s*>/i.test(html)) continue;
+    if (generated.has(relative)) html = html.replace('<main class="saka-content">', '<main class="saka-content saka-goodie-article">');
+    fs.writeFileSync(file, html.replace(/<\/head\s*>/i, tag => `${link}\n${tag}`));
+  }
+}
 
 function renderItem(root, site, type, slug, item) {
   const product = type === 'products';
@@ -90,6 +110,7 @@ function build(root, site, output = path.join(root, 'saka-dist'), manifest = JSO
   }
   const pages = [...products, ...articles];
   for (const item of pages) fs.writeFileSync(path.join(output, item.relative), item.page);
+  if (site.domain === 'goodiebag.web.id') styleGoodieBagBlog(output, site.blog, articles);
   insert('sitemap.xml', '</urlset>', pages.map(item => `<url><loc>${item.canonical}</loc></url>`).join('\n'));
 }
 
