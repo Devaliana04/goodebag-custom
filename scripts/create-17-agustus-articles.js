@@ -55,6 +55,7 @@ async function main(){
   html=html.replace('max-width: 720px; margin-inline: auto;','max-width: 640px; margin-inline: auto;').replace('href="/produk#kulit-etnik"','href="/produk/goodie-bag-etnik-goni-tenun-ikat"');
   html=html.replace(/,\s*\{\s*"@type": "FAQPage",[\s\S]*?"mainEntity": \[\s*\]\s*\}/,'').replace(/\s*<li><a href="#faq-section">Pertanyaan yang Sering Diajukan \(FAQ\)<\/a><\/li>/,'').replace(/\s*<!-- FAQ Section -->[\s\S]*?<!-- WhatsApp CTA Box -->/,'\n<!-- WhatsApp CTA Box -->');
   html=require('./fix-faq-17-agustus').formatFaq(html,a.slug);
+  html=require('./related-17-agustus').addRelatedCards(html,a.slug);
   fs.writeFileSync(out,html,'utf8');console.log(`Created ${a.slug}`);
  }
 }

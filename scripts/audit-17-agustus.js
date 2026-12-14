@@ -7,6 +7,8 @@ for(const slug of pages){
  if(!graph.some(x=>x['@type']==='Article')||!graph.some(x=>x['@type']==='BreadcrumbList'))issues.push('schema');
  if((h.match(/<figure class="article-image-box/g)||[]).length!==2)issues.push('two photos');
  if(!h.includes('data-ringkasan-inti="true"')||!h.includes('<table ')||!h.includes('class="article-toc"'))issues.push('summary/table/toc');
+ const cta=h.indexOf('<!-- WhatsApp CTA Box -->'),related=h.indexOf('id="artikel-terkait-17-agustus"'),footer=h.indexOf('<!-- Footer -->');
+ if(cta<0||related<cta||footer<related||(h.slice(related,footer).match(/class="article-related-card"/g)||[]).length!==3)issues.push('related cards after CTA');
  for(const m of h.matchAll(/<a\b[^>]*href="([^"]+)"/g)){
   let u;try{u=new URL(m[1],`https://goodiebag.web.id/blog/${slug}`)}catch{issues.push(`bad URL ${m[1]}`);continue;}
   if(u.hostname!=='goodiebag.web.id'&&u.hostname!=='www.goodiebag.web.id')continue;
