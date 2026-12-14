@@ -10,7 +10,7 @@ function renderArticlePage({
   focusKeyphrase,
   datePublished = '2026-11-24T17:00:00+07:00',
   dateModified = '2026-11-24T17:00:00+07:00',
-  dateFormatted = '24 November 2026, 17:00 WIB',
+  dateFormatted = '24 November 2026',
   author = 'Devaliana Tensa Nanul',
   readingTime = '8 Menit',
   imagePath,
@@ -335,7 +335,7 @@ function renderArticlePage({
                     <img src="../assets/images/author/devaliana-square.webp" width="28" height="28" class="rounded-circle border" alt="Devaliana Tensa Nanul" style="width:28px;height:28px;object-fit:cover;"> Penulis: <strong>${author}</strong>
                   </span>
                   <span>•</span>
-                  <span>Diperbarui: <strong><time datetime="${dateModified}">${dateFormatted}</time></strong></span>
+                  <span>Diperbarui: <strong><time datetime="${dateModified}">${dateFormatted.replace(/,\s*\d{1,2}[:.]\d{2}\s*(?:WIB|WITA|WIT)?\s*$/i, '')}</time></strong></span>
                   <span>•</span>
                   <span>Waktu Baca: <strong>${readingTime}</strong></span>
                 </div>

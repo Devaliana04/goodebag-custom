@@ -162,7 +162,7 @@ function parseArticle(label) {
     focusKeyphrase: get('Focus Keyphrase'),
     datePublished: '2026-12-09T08:00:00+07:00',
     dateModified: '2026-12-11T10:00:00+07:00',
-    dateFormatted: '11 Desember 2026, 10:00 WIB',
+    dateFormatted: '11 Desember 2026',
     author: 'Devaliana Tensa',
     readingTime: label === 'ARTIKEL PILAR' ? '12 Menit' : '8 Menit',
     imagePath: images.primary,
