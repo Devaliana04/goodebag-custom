@@ -2437,6 +2437,12 @@
     }
   ],
   "rewrites": [
+    { "source": "/layanan/corporate-kantor", "destination": "/layanan/corporate-kantor.html" },
+    { "source": "/layanan/tas-custom", "destination": "/layanan/tas-custom.html" },
+    { "source": "/layanan/seminar-diklat", "destination": "/layanan/seminar-diklat.html" },
+    { "source": "/layanan/promosi-event", "destination": "/layanan/promosi-event.html" },
+    { "source": "/layanan/souvenir-pernikahan", "destination": "/layanan/souvenir-pernikahan.html" },
+    { "source": "/layanan/sekolah-komunitas", "destination": "/layanan/sekolah-komunitas.html" },
     {
       "source": "/tentang",
       "destination": "/tentang.html"
