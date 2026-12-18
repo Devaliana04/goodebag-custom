@@ -1,0 +1,9 @@
+# Catatan editorial tas gathering dengan tali kulit sintetis
+
+- Pada 18 Desember 2026, slug asli dan slug usulan sama-sama merespons HTTP 404. Riwayat Git yang tersedia tidak menunjukkan penerbitan slug asli, tetapi tidak membuktikan status pada sistem lain. Slug asli dipertahankan sesuai brief karena riwayat publikasi belum pasti.
+- Kata kunci utama dan angle pemesanan tetap sesuai brief. Artikel gathering yang sudah ada membahas ide isi dan tas, sedangkan artikel baru berfokus pada ruang bahu, sambungan pegangan, dan persetujuan sampel. Keduanya memiliki keterkaitan topik sehingga performa kueri perlu dipantau untuk melihat kemungkinan kanibalisasi.
+- Halaman produk dan portofolio merespons HTTP 200. Halaman produk menyebut handle kulit sintetis pada spesifikasi, tetapi juga menyebut webbing di bagian lain. Artikel menyarankan konfirmasi bahan tanpa menetapkan salah satu deskripsi sebagai kebenaran final.
+- Ruang lingkup ISO 1421:2016 diperiksa melalui ISO di https://www.iso.org/standard/65588.html. Standar tersebut membahas tarik kain berlapis karet atau plastik, tetapi penerapannya pada pegangan yang ditawarkan belum dipastikan sehingga tidak dikutip dalam artikel dan tidak digunakan untuk menyimpulkan kekuatan sambungan.
+- Foto utama menggunakan aset yang sudah tersedia pada halaman produk. Gambar pendukung dibuat sebagai ilustrasi pemeriksaan, bukan dokumentasi pengujian aktual.
+- Tiga artikel terkait dan tautan produk serta portofolio merespons HTTP 200 saat diperiksa. Kartu blog menyediakan tautan masuk, sedangkan tautan kontekstual dari artikel gathering lama dapat dipertimbangkan jika relevan dan belum dipasang.
+- Setelah terbit, periksa halaman, canonical, sitemap, X-Robots-Tag, dan tampilan mobile. Status indeks serta canonical pilihan Google belum diperiksa di Search Console dan tidak dapat disimpulkan dari respons HTTP 200.
