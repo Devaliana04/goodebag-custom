@@ -29,7 +29,7 @@ jobs:
           if [[ ! -f "blog/$slug.html" ]]; then
             git config user.name 'github-actions[bot]'
             git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-            git cherry-pick 032cb385739b384cd2357914d29551a816a2f114
+            git cherry-pick 80b1c94faf7b0513730676b0e5d0cd7d1a6b93ad
             git push origin HEAD:main
           fi
           site=https://goodiebag.web.id
