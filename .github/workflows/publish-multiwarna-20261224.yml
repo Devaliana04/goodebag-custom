@@ -30,10 +30,10 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           if [[ ! -f "blog/$multiwarna.html" ]]; then
-            git cherry-pick a2229783be02cdac1ecbe734589173edd3066d9f
+            git cherry-pick f7abec09cdc29652824c1738d2c590960385c011
           fi
           if [[ ! -f "blog/$rpet.html" ]]; then
-            git cherry-pick 89cc90d99250637f8bd5e1ed66e7f9b4a4cc3e7f
+            git cherry-pick 41465c41c8dc25b223a559f65dee36ed33c51343
           fi
           if [[ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]]; then
             git push origin HEAD:main
