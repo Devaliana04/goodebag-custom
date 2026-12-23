@@ -1,0 +1,70 @@
+name: Publish multi-branch procurement guide on 25 December 2026
+
+on:
+  schedule:
+    - cron: '7 2 25 12 *' # 09.07 WIB
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check Jakarta publication date
+        id: date
+        run: echo "today=$(TZ=Asia/Jakarta date +%F)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        if: steps.date.outputs.today == '2026-12-25'
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Add only the approved guide to the current blog
+        if: steps.date.outputs.today == '2026-12-25'
+        env:
+          REV: 233b5194b2907d5d23a712c5541e459b4ad7618a
+          SLUG: konveksi-goodie-bag-skala-besar-indonesia
+        run: |
+          set -euo pipefail
+          if [[ ! -f "blog/$SLUG.html" ]]; then
+            git restore --source="$REV" --staged --worktree -- "blog/$SLUG.html" assets/images/blog/pengadaan-multicabang
+            # Insert only this card and sitemap entry, preserving any intervening posts.
+            node <<'NODE'
+            const { REV, SLUG } = process.env;
+            const fs = require('node:fs');
+            const { execFileSync } = require('node:child_process');
+            const assert = require('node:assert/strict');
+            for (const file of ['blog/index.html', 'blog/blog.html', 'sitemap.xml']) {
+              const xml = file === 'sitemap.xml';
+              const key = xml ? '/blog/' + SLUG + '</loc>' : 'data-slug="' + SLUG + '"';
+              const anchor = xml ? '<urlset ' : 'id="blogArticlesGrid"';
+              const approved = execFileSync('git', ['show', REV + ':' + file], { encoding: 'utf8', maxBuffer: 8000000 });
+              const entry = approved.split('\n').filter(line => line.includes(key) || line.includes('<!-- Card: ' + SLUG + ' -->'));
+              assert.equal(entry.length, xml ? 1 : 2);
+              const current = fs.readFileSync(file, 'utf8');
+              assert.equal(current.split(anchor).length, 2);
+              assert(!current.includes(key));
+              const lines = current.split('\n');
+              lines.splice(lines.findIndex(line => line.includes(anchor)) + 1, 0, ...entry);
+              fs.writeFileSync(file, lines.join('\n'));
+            }
+          NODE
+            git add -- blog/index.html blog/blog.html sitemap.xml
+            git diff --cached --check
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m "Publish the multi-branch procurement guide for December 25"
+            git push origin HEAD:main
+          fi
+          site=https://goodiebag.web.id
+          for attempt in {1..20}; do
+            if curl -fsSL --max-time 10 "$site/blog/$SLUG" | grep -F 'Dipublikasikan 25 Desember 2026' >/dev/null &&
+               curl -fsSL --max-time 10 "$site/blog" | grep -F "data-slug=\"$SLUG\"" >/dev/null &&
+               curl -fsSL --max-time 10 "$site/sitemap.xml" | grep -F "$site/blog/$SLUG</loc>" >/dev/null; then
+              exit 0
+            fi
+            sleep 15
+          done
+          exit 1
