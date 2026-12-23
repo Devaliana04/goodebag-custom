@@ -1,4 +1,4 @@
-name: Publish multiwarna guide on 24 December 2026
+name: Publish multiwarna and RPET guides on 24 December 2026
 
 on:
   schedule:
@@ -21,22 +21,37 @@ jobs:
         with:
           ref: main
           fetch-depth: 0
-      - name: Publish the approved article and check the public site
+      - name: Publish both approved guides and check the public site
         if: steps.date.outputs.today == '2026-12-24'
         run: |
           set -euo pipefail
-          slug=supplier-goodie-bag-multiwarna-tali-kulit
-          if [[ ! -f "blog/$slug.html" ]]; then
-            git config user.name 'github-actions[bot]'
-            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          multiwarna=supplier-goodie-bag-multiwarna-tali-kulit
+          rpet=pengadaan-goodie-bag-rpet-untuk-csr
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if [[ ! -f "blog/$multiwarna.html" ]]; then
             git cherry-pick 80b1c94faf7b0513730676b0e5d0cd7d1a6b93ad
+          fi
+          if [[ ! -f "blog/$rpet.html" ]]; then
+            git cherry-pick 82041fa04def70c3b5ede82262af8da79ea7363f
+          fi
+          if [[ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]]; then
             git push origin HEAD:main
           fi
           site=https://goodiebag.web.id
+          check_site() {
+            local slug
+            curl -fsSL --max-time 10 "$site/blog" -o "$RUNNER_TEMP/blog.html" || return 1
+            curl -fsSL --max-time 10 "$site/sitemap.xml" -o "$RUNNER_TEMP/sitemap.xml" || return 1
+            for slug in "$multiwarna" "$rpet"; do
+              grep -Fq "data-slug=\"$slug\"" "$RUNNER_TEMP/blog.html" || return 1
+              grep -Fq "$site/blog/$slug</loc>" "$RUNNER_TEMP/sitemap.xml" || return 1
+              curl -fsSL --max-time 10 "$site/blog/$slug" -o "$RUNNER_TEMP/$slug.html" || return 1
+              grep -Fq 'Dipublikasikan 24 Desember 2026' "$RUNNER_TEMP/$slug.html" || return 1
+            done
+          }
           for attempt in {1..20}; do
-            if curl -fsSL --max-time 10 "$site/blog/$slug" | grep -F 'Dipublikasikan 24 Desember 2026' >/dev/null &&
-               curl -fsSL --max-time 10 "$site/blog" | grep -F "data-slug=\"$slug\"" >/dev/null &&
-               curl -fsSL --max-time 10 "$site/sitemap.xml" | grep -F "$site/blog/$slug</loc>" >/dev/null; then
+            if check_site; then
               exit 0
             fi
             sleep 15
