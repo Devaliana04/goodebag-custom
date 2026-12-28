@@ -3,6 +3,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { renderArticleLinks } = require('./saka-article-links.cjs');
+const { stripArticleCardDates } = require('./strip-article-card-dates.cjs');
 
 const escape = value => String(value ?? '').replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -203,6 +204,15 @@ function build(root, site, output = path.join(root, 'saka-dist'), manifest = JSO
   const pages = [...products, ...articles];
   for (const item of pages) fs.writeFileSync(path.join(output, item.relative), item.page);
   insert('sitemap.xml', '</urlset>', pages.map(item => `<url><loc>${item.canonical}</loc></url>`).join('\n'));
+  // Scheduled posts can introduce new cards; apply the same display rule at build time.
+  for (const file of new Set(['index.html', site.blog, 'blog/blog.html'])) {
+    if (!file) continue;
+    const target = path.join(output, file);
+    if (!fs.existsSync(target)) continue;
+    const source = fs.readFileSync(target, 'utf8');
+    const updated = stripArticleCardDates(source);
+    if (updated !== source) fs.writeFileSync(target, updated);
+  }
 }
 
 if (require.main === module) {
