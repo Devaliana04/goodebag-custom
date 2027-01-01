@@ -1,6 +1,12 @@
 {
     "version": 1,
-    "products": {},
+    "products": {
+        "uji-saka-291226-goodie-bag-kanvas-seminar": {
+            "name": "Uji SAKA 291226 - Goodie Bag Kanvas Seminar",
+            "description": "Entri pengujian katalog SAKA. Produk ini tidak tersedia untuk pemesanan.",
+            "category": "Goodie Bag"
+        }
+    },
     "articles": {},
     "articleEdits": {
         "goodie-bag-ultah": {
