@@ -150,7 +150,23 @@ function renderItem(root, site, type, slug, item) {
   const url = `/${folder}/${slug}`;
   const canonical = `https://${site.domain}${url}`;
   if (product && site.domain === 'goodiebag.web.id') {
-    const card = `<article class="saka-card package-card">${image}<h3><a href="${url}">${escape(title)}</a></h3><p>${escape(summary)}</p>${item.public_price == null ? '' : price}</article>`;
+    const photo = item.image ? `<div class="package-card-img-wrap position-relative overflow-hidden rounded-top-4" style="aspect-ratio:4/3">
+      <img src="${escape(item.image)}" alt="${escape(title)}" class="package-card-img w-100 h-100 object-fit-cover" loading="lazy">
+    </div>` : '';
+    const card = `<div class="col-12 col-md-6 col-lg-4" id="${slug}">
+      <article class="package-card h-100 d-flex flex-column rounded-4 bg-white border shadow-sm hover-lift transition-normal" data-category="${slug}">
+        ${photo}
+        <div class="package-card-body d-flex flex-column flex-grow-1 p-3.5">
+          <span class="font-xs fw-bold text-uppercase">${escape(item.category || '')}</span>
+          <h2 class="h6 fw-bold text-navy mb-3">${escape(title)}</h2>
+          <p class="card-text text-muted font-xs line-clamp-2 mb-3">${escape(summary)}</p>
+          ${item.public_price == null ? '' : price}
+          <div class="d-flex align-items-center gap-2 mt-auto pt-3 border-top">
+            <a href="${url}" class="btn btn-outline-dark btn-sm fw-semibold">Lihat Detail</a>
+          </div>
+        </div>
+      </article>
+    </div>`;
     return { relative, canonical, card, page: goodieProduct(root, item, canonical, price) };
   }
   const card = `<article class="saka-card">${image}<h3><a href="${url}">${escape(title)}</a></h3><p>${escape(summary)}</p>${price}</article>`;
@@ -231,7 +247,6 @@ function build(root, site, output = path.join(root, 'saka-dist'), manifest = JSO
     }
   }
   const section = (title, list) => list.length ? `<section class="saka-content"><h2>${title}</h2><div class="saka-grid">${list.map(item => item.card).join('')}</div></section>` : '';
-  const catalog = section('Produk Terbaru', products);
   const blog = section('Artikel Terbaru', articles);
 
   function insert(file, marker, fragment) {
@@ -241,10 +256,17 @@ function build(root, site, output = path.join(root, 'saka-dist'), manifest = JSO
     if (!source.includes(marker)) throw new Error(`Missing insertion point: ${file}`);
     fs.writeFileSync(target, source.replace(marker, () => fragment + '\n' + marker));
   }
-  if (catalog || blog) {
-    insert('index.html', '</main>', `<style>${styles}</style>${catalog}${blog}`);
-    if (catalog) insert(site.catalog, '</main>', `<style>${styles}</style>${catalog}`);
-    if (blog) insert(site.blog, '</main>', `<style>${styles}</style>${blog}`);
+  if (blog) {
+    insert('index.html', '</main>', `<style>${styles}</style>${blog}`);
+    insert(site.blog, '</main>', `<style>${styles}</style>${blog}`);
+  }
+  if (products.length) {
+    const file = path.join(output, site.catalog);
+    const html = fs.readFileSync(file, 'utf8');
+    const grid = /<div\b[^>]*\bid="model-seri"[^>]*>/i;
+    if (!grid.test(html)) throw new Error('Missing Goodie Bag model grid');
+    const cards = products.map(product => product.card).join('\n');
+    fs.writeFileSync(file, html.replace(grid, opening => opening + '\n' + cards));
   }
   const pages = [...products, ...articles];
   for (const item of pages) fs.writeFileSync(path.join(output, item.relative), item.page);
