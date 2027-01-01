@@ -91,6 +91,43 @@ function removeContentLinks(html, relative, site, deleted) {
   });
 }
 
+function goodieProduct(root, item, canonical, price) {
+  const source = fs.readFileSync(path.join(root, 'produk/goodie-bag-seminar-kanvas.html'), 'utf8');
+  const links = source.match(/<link\b[^>]*>/gi)?.filter(tag => !/rel="canonical"/i.test(tag));
+  const header = source.match(/<header\b[\s\S]*?<\/header>/i)?.[0];
+  const footer = source.match(/<footer\b[\s\S]*?<\/footer>/i)?.[0];
+  const scripts = source.match(/<script src="\.\.\/assets\/js\/[^"]+"[^>]*><\/script>/gi);
+  if (!links || !header || !footer || !scripts) throw new Error('Incomplete Goodie Bag product template');
+  const title = escape(item.name);
+  const photo = item.image ? `<div class="col-12 col-lg-5">
+    <div class="rounded-4 overflow-hidden border shadow-sm bg-white">
+      <img class="w-100" src="${escape(item.image)}" alt="${title}">
+    </div></div>` : '';
+  return `<!doctype html><html lang="id"><head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>${title} | Goodie Bag</title><meta name="description" content="${escape(item.description || item.name)}">
+    <link rel="canonical" href="${canonical}">${links.join('\n')}
+    </head><body>${header}
+    <nav class="breadcrumb-nav py-2 bg-slate-50 border-bottom" aria-label="Breadcrumb">
+      <div class="container"><ol class="breadcrumb mb-0 font-xs">
+        <li class="breadcrumb-item"><a href="/">Beranda</a></li>
+        <li class="breadcrumb-item"><a href="/produk">Katalog Produk</a></li>
+        <li class="breadcrumb-item active text-navy fw-semibold" aria-current="page">${title}</li>
+      </ol></div>
+    </nav>
+    <main id="main-content"><section class="section-padding py-3 py-md-4">
+      <div class="container"><div class="row g-4 g-lg-5 align-items-center mb-4">${photo}
+        <div class="${photo ? 'col-12 col-lg-7' : 'col-12'}">
+          <span class="font-xs fw-bold text-primary text-uppercase">${escape(item.category || '')}</span>
+          <h1 class="section-title font-serif text-navy mb-2">${title}</h1>
+          <p class="text-secondary leading-relaxed font-sm mb-3">${escape(item.description || '')}</p>
+          ${item.public_price == null ? '' : price}
+          <a class="btn btn-warning-brand fw-bold" href="/produk">Kembali ke katalog</a>
+        </div>
+      </div></div>
+    </section></main>${footer}${scripts.join('\n')}</body></html>`;
+}
+
 function renderItem(root, site, type, slug, item) {
   const product = type === 'products';
   const title = product ? item?.name : item?.title;
@@ -112,6 +149,10 @@ function renderItem(root, site, type, slug, item) {
   }
   const url = `/${folder}/${slug}`;
   const canonical = `https://${site.domain}${url}`;
+  if (product && site.domain === 'goodiebag.web.id') {
+    const card = `<article class="saka-card package-card">${image}<h3><a href="${url}">${escape(title)}</a></h3><p>${escape(summary)}</p>${item.public_price == null ? '' : price}</article>`;
+    return { relative, canonical, card, page: goodieProduct(root, item, canonical, price) };
+  }
   const card = `<article class="saka-card">${image}<h3><a href="${url}">${escape(title)}</a></h3><p>${escape(summary)}</p>${price}</article>`;
   const { body, related } = product ? { body: escape(item.description), related: '' }
     : renderArticleLinks(item.content, item.internal_links, site.domain, escape);
@@ -168,6 +209,10 @@ function build(root, site, output = path.join(root, 'saka-dist'), manifest = JSO
   }
   if (fs.existsSync(output)) throw new Error('Build output already exists');
   copy(root, output);
+  const commit = process.env.VERCEL_GIT_COMMIT_SHA;
+  if (/^[0-9a-f]{40}$/.test(commit || '')) {
+    fs.writeFileSync(path.join(output, 'saka-release.json'), JSON.stringify({ commit }));
+  }
   if (legacyArticles.length) {
     const { editArticle, editArticleCards } = require('./saka-legacy-article.cjs');
     for (const [slug, edit] of legacyArticles) {
